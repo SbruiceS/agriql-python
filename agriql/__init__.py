@@ -4,4 +4,4 @@ from agriql.connection import connect
 from agriql.result import Result
 
 __all__ = ["connect", "Result"]
-__version__ = "3.10.1"
+__version__ = "3.10.1.1"

@@ -33,4 +33,32 @@ pip install "agriql[pandas] @ git+https://github.com/SbruiceS/agriql-python.git"
 
 If the library is not in a default directory, set `AGRIQL_FFI` to the full path of `libagriql_ffi.so`.
 
-`agriql.connect("agriql://127.0.0.1:5471/farm")` uses the server port instead of the library. This package is not published on PyPI.
+## Servers
+
+`agriql.connect("agriql://host:5471/farm")` connects to an AgriQL server with `agriql/2`, through
+the same library (`libagriql_ffi`): plaintext frames on loopback in `local` mode, otherwise TLS 1.3
+with channel-bound authentication. This package adds no cryptography of its own.
+
+```python
+import os, agriql
+
+with agriql.connect("agriql://db.example.org:5471/farm", security="password", ca_cert="ca.pem",
+                    user="agronomist", password=os.environ["FARM_PASSWORD"], timeout=10) as db:
+    rows = db.query("SELECT plot, yield FROM trial.yield WHERE yield > 4000 KG_PER_HA;").to_records()
+    print(db.lsn)   # commit position of the last statement
+```
+
+| Argument | Environment variable | Mode |
+|---|---|---|
+| `security` | `AGRIQL_SECURITY_MODE` | `local` (default), `token`, `password`, `mtls` |
+| `ca_cert` | `AGRIQL_TLS_CA` | TLS modes |
+| `token` | `AGRIQL_AUTH_TOKEN` | `token` |
+| `user`, `password` | `AGRIQL_AUTH_USER`, `AGRIQL_AUTH_PASSWORD` | `password` |
+| `client_cert`, `client_key` | `AGRIQL_TLS_CERT`, `AGRIQL_TLS_KEY` | `mtls` |
+
+`timeout` (seconds) or `db.set_timeout()` asks the server to stop a statement sooner than its own
+30 s limit; a stopped statement raises `AGRIQL-2810` and changed nothing. One connection may be
+shared between threads (calls are serialised). `protocol=1` selects the legacy text protocol,
+which servers accept on loopback only; there is no automatic fallback.
+
+This package is not published on PyPI.

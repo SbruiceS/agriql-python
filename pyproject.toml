@@ -1,6 +1,6 @@
 [project]
 name = "agriql"
-version = "3.10.1"
+version = "3.10.1.1"
 description = "Client for the AgriQL engine. This package is not a database."
 readme = "README.md"
 requires-python = ">=3.9"
